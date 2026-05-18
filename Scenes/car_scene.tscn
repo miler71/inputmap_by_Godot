@@ -1,0 +1,130 @@
+[gd_scene format=3 uid="uid://5xqs3bsp3ysd"]
+
+[ext_resource type="Script" uid="uid://cf0mtxcululm5" path="res://Scripts/movement.gd" id="1_ho8dd"]
+[ext_resource type="Script" uid="uid://bfdu4e7gi5g7b" path="res://Scripts/input_keyb.gd" id="2_t3a5b"]
+[ext_resource type="Script" uid="uid://bf3f6i5cbvwcm" path="res://Scripts/xr_origin_3d.gd" id="5_m807y"]
+[ext_resource type="Script" uid="uid://1hdt48gri6da" path="res://Scripts/input_xr_relay.gd" id="5_t2ryq"]
+
+[sub_resource type="GDScript" id="GDScript_i5trs"]
+
+[sub_resource type="GDScript" id="GDScript_68c7g"]
+script/source = "extends CharacterBody3D
+
+
+const SPEED = 5.0
+const JUMP_VELOCITY = 4.5
+
+
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	if Input.is_action_just_pressed(\"ui_accept\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var input_dir := Input.get_vector(\"ui_left\", \"ui_right\", \"ui_up\", \"ui_down\")
+	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	if direction:
+		velocity.x = direction.x * SPEED
+		velocity.z = direction.z * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		velocity.z = move_toward(velocity.z, 0, SPEED)
+
+	move_and_slide()
+"
+
+[sub_resource type="BoxMesh" id="BoxMesh_jevge"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t3a5b"]
+size = Vector3(0.06, 0.050585937, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_68c7g"]
+
+[node name="demo voiture" type="Node3D" unique_id=56282155]
+script = SubResource("GDScript_i5trs")
+
+[node name="ks4036" type="CharacterBody3D" parent="." unique_id=582283748]
+transform = Transform3D(1, 0, 0, 0, 0.9999988, -0.0015534088, 0, 0.0015534088, 0.9999988, 0, 0, -0.29172987)
+script = SubResource("GDScript_68c7g")
+
+[node name="dimension 66x94" type="MeshInstance3D" parent="ks4036" unique_id=184042315]
+transform = Transform3D(0.066, 0, 0, 0, 0.05, 0, 0, 0, 0.094, 0, 0.023771835, -1.1124575)
+mesh = SubResource("BoxMesh_jevge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ks4036" unique_id=1656873515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02529297, 0)
+shape = SubResource("BoxShape3D_t3a5b")
+
+[node name="Code" type="Node" parent="ks4036" unique_id=1830642224]
+
+[node name="movement" type="Node" parent="ks4036/Code" unique_id=640027329 node_paths=PackedStringArray("character")]
+script = ExtResource("1_ho8dd")
+character = NodePath("../..")
+joystick_intensity = -0.30000000000000004
+
+[node name="input_keyboard" type="Node" parent="ks4036/Code" unique_id=951156585]
+script = ExtResource("2_t3a5b")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1262029376]
+transform = Transform3D(1, 0, 0, 0, 0.81247044, 0.5830025, 0, -0.5830025, 0.81247044, 0, 0.2325896, 0.53822887)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1549996256]
+
+[node name="speed" type="HSlider" parent="CanvasLayer" unique_id=1367368840]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 3.0
+offset_top = 41.0
+offset_right = 3.0
+offset_bottom = 57.0
+min_value = -1.0
+max_value = 1.0
+step = 0.01
+
+[node name="rotate" type="HSlider" parent="CanvasLayer" unique_id=473295484]
+offset_left = 3.0
+offset_top = 83.0
+offset_right = 1151.0
+offset_bottom = 99.0
+min_value = -1.0
+max_value = 1.0
+step = 0.001
+
+[node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=367897281]
+script = ExtResource("5_m807y")
+
+[node name="Label3D" type="Label3D" parent="XROrigin3D" unique_id=1405386062]
+
+[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=620881926]
+
+[node name="LeftHand" type="XRController3D" parent="XROrigin3D" unique_id=1217953681]
+tracker = &"left_hand"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="XROrigin3D/LeftHand" unique_id=1417355461]
+
+[node name="RightHand" type="XRController3D" parent="XROrigin3D" unique_id=1506506669]
+tracker = &"right_hand"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="XROrigin3D/RightHand" unique_id=1190864038]
+
+[node name="Codes" type="Node" parent="." unique_id=1253522112]
+
+[node name="InputXRRelay" type="Node" parent="Codes" unique_id=1678769490]
+script = ExtResource("5_t2ryq")
+
+[node name="Joystick_right" type="Label3D" parent="." unique_id=1397880879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07518119, -0.59142774)
+text = "binii"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=901300866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.4504695)
+mesh = SubResource("BoxMesh_68c7g")
+
+[connection signal="joystick_uptade" from="ks4036/Code/input_keyboard" to="ks4036/Code/movement" method="set_joystick_with_vector2"]
+[connection signal="value_changed" from="CanvasLayer/speed" to="ks4036/Code/movement" method="set_joystick_forward"]
+[connection signal="value_changed" from="CanvasLayer/rotate" to="ks4036/Code/movement" method="set_joystick_rotate"]
